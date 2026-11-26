@@ -10,14 +10,12 @@ COINS = {
     "EVAA protocol": "EVA (EVAAUSDT)",
     "bitcoin": "Bitcoin (BTCUSDT)",
     "momentum": "Momentum (MMTUSDT)",
-    "fusionist": "ACE (ACEUSDT)",
 }
 
 BINANCE_SYMBOLS = {
     "EVAA protocol": "EVAAUSDT",
     "bitcoin": "BTCUSDT",
     "momentum": "MMTUSDT",
-    "fusionist": "ACEUSDT",
 }
 
 MARKET_BENCHMARK_SYMBOL = "BTCUSDT"
