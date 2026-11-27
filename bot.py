@@ -9,13 +9,13 @@ CHAT_ID = "-1004358223369".strip()
 COINS = {
     "EVAA protocol": "EVA (EVAAUSDT)",
     "bitcoin": "Bitcoin (BTCUSDT)",
-    "momentum": "Momentum (MMTUSDT)",
+    #"momentum": "Momentum (MMTUSDT)",
 }
 
 BINANCE_SYMBOLS = {
     "EVAA protocol": "EVAAUSDT",
     "bitcoin": "BTCUSDT",
-    "momentum": "MMTUSDT",
+    #"momentum": "MMTUSDT",
 }
 
 MARKET_BENCHMARK_SYMBOL = "BTCUSDT"
