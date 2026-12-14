@@ -2,6 +2,7 @@ import os
 import time
 from datetime import datetime, timezone, timedelta
 import requests
+import json
 
 BOT_TOKEN = "9278123865:AAFuqm5j5y28tgM_llP_iRRva9ETMJnJgkI".strip()
 CHAT_ID = "-1004358223369".strip()
@@ -316,6 +317,91 @@ def send_telegram_message(text: str, retries: int = 3, timeout_sec: int = 35) ->
                 time.sleep(3)
 
     raise RuntimeError(f"فشل إرسال رسالة تليجرام بعد {retries} محاولات: {last_exc}")
+ENTRY_TP_PERCENT = 1.5
+ENTRY_SL_PERCENT = 0.8
+SIGNALS_STATE_FILE = "signals_state.json"
+
+
+def load_signals_state():
+    if os.path.exists(SIGNALS_STATE_FILE):
+        with open(SIGNALS_STATE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def save_signals_state(data):
+    with open(SIGNALS_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    with open(SIGNALS_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_candles):
+    if not coin_candles or len(coin_candles) < 2:
+        return
+
+    last_candle = coin_candles[-1]
+    entry_price = float(last_candle[4]) if isinstance(last_candle, (list, tuple)) else float(last_candle)
+
+    trend_label = trend_info.get("label", "")
+    state = load_signals_state()
+    prev_state = state.get(symbol)
+
+    if "صعود متوافق" in trend_label and prev_state != "LONG":
+        tp_price = entry_price * (1 + ENTRY_TP_PERCENT / 100)
+        sl_price = entry_price * (1 - ENTRY_SL_PERCENT / 100)
+        msg = (
+            f"🟢 <b>صفقة مقترحة (LONG) — {coin_label}</b>\n"
+            f"📍 الدخول (Entry): <code>{entry_price:.4f}</code>\n"
+            f"🎯 الهدف (TP): <code>{tp_price:.4f}</code> (+{ENTRY_TP_PERCENT}%)\n"
+            f"🛑 وقف الخسارة (SL): <code>{sl_price:.4f}</code> (-{ENTRY_SL_PERCENT}%)"
+        )
+        send_telegram_message(msg)
+        state[symbol] = "LONG"
+        save_signals_state(state)
+
+    elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
+        msg = (
+            f"🔴 <b>تنبيه خروج / إغلاق — {coin_label}</b>\n"
+            f"🚪 السعر الحالي: <code>{entry_price:.4f}</code>"
+        )
+        send_telegram_message(msg)
+        state[symbol] = "EXIT"
+        save_signals_state(state)
+
+
+def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_candles):
+    if not coin_candles or len(coin_candles) < 2:
+        return
+
+    last_candle = coin_candles[-1]
+    entry_price = float(last_candle[4]) if isinstance(last_candle, (list, tuple)) else float(last_candle)
+
+    trend_label = trend_info.get("label", "")
+    state = load_signals_state()
+    prev_state = state.get(symbol)
+
+    if "صعود متوافق" in trend_label and prev_state != "LONG":
+        tp_price = entry_price * (1 + ENTRY_TP_PERCENT / 100)
+        sl_price = entry_price * (1 - ENTRY_SL_PERCENT / 100)
+        msg = (
+            f"🟢 <b>صفقة مقترحة (LONG) — {coin_label}</b>\n"
+            f"📍 الدخول (Entry): <code>{entry_price:.4f}</code>\n"
+            f"🎯 الهدف (TP): <code>{tp_price:.4f}</code> (+{ENTRY_TP_PERCENT}%)\n"
+            f"🛑 وقف الخسارة (SL): <code>{sl_price:.4f}</code> (-{ENTRY_SL_PERCENT}%)"
+        )
+        send_telegram_message(msg)
+        state[symbol] = "LONG"
+        save_signals_state(state)
+
+    elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
+        msg = (
+            f"🔴 <b>تنبيه خروج / إغلاق — {coin_label}</b>\n"
+            f"🚪 السعر الحالي: <code>{entry_price:.4f}</code>"
+        )
+        send_telegram_message(msg)
+        state[symbol] = "EXIT"
+        save_signals_state(state)
 
 
 def run_once() -> None:
@@ -337,6 +423,7 @@ def run_once() -> None:
             except Exception as exc:
                 print(f"[{now_egypt_str()}] تحذير شموع {symbol}: {exc}")
         trends_by_coin[coin_id] = analyze_trend(market_candles, coin_candles)
+maybe_send_trade_setup(symbol, COINS[coin_id], trends_by_coin[coin_id], coin_candles)
 
     send_telegram_message(build_message(prices, trends_by_coin))
     print(f"[{now_egypt_str()}] تم إرسال التقرير بنجاح.")
