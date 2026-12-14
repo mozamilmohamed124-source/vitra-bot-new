@@ -344,7 +344,7 @@ def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_
     state = load_signals_state()
     prev_state = state.get(symbol)
 
-       if "صعود متوافق" in trend_label and prev_state != "LONG":
+if "صعود متوافق" in trend_label and prev_state != "LONG":
         tp_price = entry_price * (1 + ENTRY_TP_PERCENT / 100)
         sl_price = entry_price * (1 - ENTRY_SL_PERCENT / 100)
         msg = (
