@@ -356,11 +356,10 @@ if "صعود متوافق" in trend_label and prev_state != "LONG":
         send_telegram_message(msg)
         state[symbol] = "LONG"
         save_signals_state(state)
-
     elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
         msg = (
-            f"🔴 <b>تنبيه خروج / إغلاق — {coin_label}</b>\n"
-            f"🚪 السعر الحالي: <code>{entry_price:.4f}</code>"
+            f"🔴 <b>تنبيه خروج / إغلاق</b> — {coin_label}\n"
+            f"الاتجاه تحول إلى: {trend_label}"
         )
         send_telegram_message(msg)
         state[symbol] = "EXIT"
