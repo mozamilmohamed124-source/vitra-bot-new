@@ -193,6 +193,7 @@ def analyze_trend(market_candles: list[dict] | None, coin_candles: list[dict] | 
         "coin_adx": coin_adx,
     }
 
+
 def format_coin_block(label: str, coin_data: dict | None, trend_info: dict, coin_id: str = "") -> str:
     usd_val = coin_data.get("usd") if isinstance(coin_data, dict) else None
 
@@ -292,7 +293,6 @@ def build_message(data: dict, trends_by_coin: dict[str, dict]) -> str:
     ]
     for coin_id, label in COINS.items():
         lines.append(format_coin_block(label, data.get(coin_id), trends_by_coin.get(coin_id, {}), coin_id))
-
         lines.append("────────────────────")
     lines.append("📡 الأسعار: CoinGecko | الشموع والتحليل: Binance/Bybit/OKX")
     return "\n".join(lines)
@@ -317,6 +317,8 @@ def send_telegram_message(text: str, retries: int = 3, timeout_sec: int = 35) ->
                 time.sleep(3)
 
     raise RuntimeError(f"فشل إرسال رسالة تليجرام بعد {retries} محاولات: {last_exc}")
+
+
 ENTRY_TP_PERCENT = 1.5
 ENTRY_SL_PERCENT = 0.8
 SIGNALS_STATE_FILE = "signals_state.json"
@@ -333,12 +335,13 @@ def save_signals_state(data):
     with open(SIGNALS_STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+
 def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_candles):
     if not coin_candles or len(coin_candles) < 2:
         return
 
     last_candle = coin_candles[-1]
-    entry_price = float(last_candle["close"]) 
+    entry_price = float(last_candle["close"])
 
     trend_label = trend_info.get("label", "")
     state = load_signals_state()
@@ -366,7 +369,6 @@ def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_
         save_signals_state(state)
 
 
-
 def run_once() -> None:
     prices = fetch_prices(list(COINS.keys()), VS_CURRENCIES)
 
@@ -389,15 +391,13 @@ def run_once() -> None:
         maybe_send_trade_setup(symbol, COINS[coin_id], trends_by_coin[coin_id], coin_candles)
 
     send_telegram_message(build_message(prices, trends_by_coin))
-
     print(f"[{now_egypt_str()}] تم إرسال التقرير بنجاح.")
 
 
 def main() -> None:
-       print(f"[{now_egypt_str()}] تشغيل دورة واحدة للبوت...")
+    print(f"[{now_egypt_str()}] تشغيل دورة واحدة للبوت...")
     run_once()
 
 
 if __name__ == "__main__":
     main()
-  
