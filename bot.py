@@ -359,13 +359,18 @@ def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_
         send_telegram_message(msg)
         state[symbol] = "LONG"
         save_signals_state(state)
-    elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
+
+    elif "هبوط متوافق" in trend_label and prev_state != "SHORT":
+        tp_price = entry_price * (1 - ENTRY_TP_PERCENT / 100)
+        sl_price = entry_price * (1 + ENTRY_SL_PERCENT / 100)
         msg = (
-            f"🔴 <b>تنبيه خروج / إغلاق</b> — {coin_label}\n"
-            f"الاتجاه تحول إلى: {trend_label}"
+            f"🔴 <b>صفقة مقترحة (SHORT) — {coin_label}</b>\n"
+            f"📍 الدخول (Entry): <code>{entry_price:.4f}</code>\n"
+            f"🎯 الهدف (TP): <code>{tp_price:.4f}</code> (-{ENTRY_TP_PERCENT}%)\n"
+            f"🛑 وقف الخسارة (SL): <code>{sl_price:.4f}</code> (+{ENTRY_SL_PERCENT}%)"
         )
         send_telegram_message(msg)
-        state[symbol] = "EXIT"
+        state[symbol] = "SHORT"
         save_signals_state(state)
 
 
