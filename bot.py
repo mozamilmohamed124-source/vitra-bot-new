@@ -338,13 +338,13 @@ def maybe_send_trade_setup(symbol: str, coin_label: str, trend_info: dict, coin_
         return
 
     last_candle = coin_candles[-1]
-    entry_price = float(last_candle[4]) if isinstance(last_candle, (list, tuple)) else float(last_candle)
+    entry_price = float(last_candle["close"]) 
 
     trend_label = trend_info.get("label", "")
     state = load_signals_state()
     prev_state = state.get(symbol)
 
-if "صعود متوافق" in trend_label and prev_state != "LONG":
+    if "صعود متوافق" in trend_label and prev_state != "LONG":
         tp_price = entry_price * (1 + ENTRY_TP_PERCENT / 100)
         sl_price = entry_price * (1 - ENTRY_SL_PERCENT / 100)
         msg = (
@@ -356,7 +356,7 @@ if "صعود متوافق" in trend_label and prev_state != "LONG":
         send_telegram_message(msg)
         state[symbol] = "LONG"
         save_signals_state(state)
-elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
+    elif "هبوط متوافق" in trend_label and prev_state != "EXIT":
         msg = (
             f"🔴 <b>تنبيه خروج / إغلاق</b> — {coin_label}\n"
             f"الاتجاه تحول إلى: {trend_label}"
@@ -386,14 +386,15 @@ def run_once() -> None:
             except Exception as exc:
                 print(f"[{now_egypt_str()}] تحذير شموع {symbol}: {exc}")
         trends_by_coin[coin_id] = analyze_trend(market_candles, coin_candles)
-maybe_send_trade_setup(symbol, COINS[coin_id], trends_by_coin[coin_id], coin_candles)
+        maybe_send_trade_setup(symbol, COINS[coin_id], trends_by_coin[coin_id], coin_candles)
 
-send_telegram_message(build_message(prices, trends_by_coin))
-print(f"[{now_egypt_str()}] تم إرسال التقرير بنجاح.")
+    send_telegram_message(build_message(prices, trends_by_coin))
+
+    print(f"[{now_egypt_str()}] تم إرسال التقرير بنجاح.")
 
 
 def main() -> None:
-    print(f"[{now_egypt_str()}] تشغيل دورة واحدة للبوت...")
+       print(f"[{now_egypt_str()}] تشغيل دورة واحدة للبوت...")
     run_once()
 
 
