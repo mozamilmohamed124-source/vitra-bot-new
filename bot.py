@@ -8,12 +8,14 @@ BOT_TOKEN = "9278123865:AAFuqm5j5y28tgM_llP_iRRva9ETMJnJgkI".strip()
 CHAT_ID = "-1004358223369".strip()
 
 COINS = {
+    "INITIA": "Init (INITUSDT)",
     "EVAA protocol": "EVA (EVAAUSDT)",
     "bitcoin": "Bitcoin (BTCUSDT)",
     #"momentum": "Momentum (MMTUSDT)",
 }
 
 BINANCE_SYMBOLS = {
+    "INITIA": "INITUSDT",
     "EVAA protocol": "EVAAUSDT",
     "bitcoin": "BTCUSDT",
     #"momentum": "MMTUSDT",
